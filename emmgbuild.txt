@@ -5,6 +5,7 @@ compiler ${CC}
 linker ${CC}
 
 buildflag -lSDL3
+buildflag -lm
 
 src main.c
 
