@@ -19,6 +19,8 @@ struct prog_state {
 	float orientation;
 
 	float deltatime;
+
+	int current_sector;
 };
 
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
@@ -37,6 +39,8 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
 	state->position = VEC2ZERO;
 	state->orientation = 0;
 	state->deltatime = 0;
+
+	state->current_sector = 0;
 
 
 	return SDL_APP_CONTINUE;
@@ -71,7 +75,42 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 typedef struct {
 	int start; // index in walls array
 	int size;
+
+	float height;
+	float floor_height;
 } sector;
+
+wall walls[] = {
+	(wall){
+		.begin = {-1, 1},
+		.end = {1, 1},
+		.connection = -1
+	},
+	(wall){
+		.begin = {1, 1},
+		.end = {1, -1},
+		.connection = -1
+	},
+	(wall){
+		.begin = {1, -1},
+		.end = {-1, -1},
+		.connection = -1
+	},
+	(wall){
+		.begin = {-1, -1},
+		.end = {-1, 1},
+		.connection = -1
+	}
+};
+
+sector sectors[] = {
+	(sector){
+		.floor_height = 0,
+		.height = 1,
+		.start = 0,
+		.size = 4
+	}
+};
 
 
 
@@ -111,23 +150,34 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 		((uint32_t*)window_surface->pixels)[center_pixel + (int)(pixel_direction[1] * 200) * pitch32 + (int)(pixel_direction[0] * 200)] = SDL_MapSurfaceRGB(window_surface, 255, 0, 255);
 
-		vec2 tu = wall_intersection(state->position, pixel_direction, (wall){VEC2(-2, 2), VEC2(2, 2)});
-		
-		float u = tu[1];
-
-		float t = tu[0];
-
-		if(t < 0) continue;
-		vec2 hitpos = t * pixel_direction;
-		if(u < 0 || u > 1) continue;
-		int height = 600 / t / cos(slice_orientation);
-		if(height > window_surface->h) height = window_surface->h;
-		for(int y = 0; y < height; ++y) {
-			int screen_y = y - height/2 + window_surface->h/2;
-			if(screen_y > window_surface->h-1) screen_y = window_surface->h-1;
-			if(screen_y < 0) screen_y = 0;
-			((uint32_t*)window_surface->pixels)[x + (screen_y * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255, 0, 0);
+		vec2 tu;
+		_Bool hit = false;
+		for(int i = 0; i < sectors[state->current_sector].size; ++i) {
+			tu = wall_intersection(state->position, pixel_direction, walls[sectors[state->current_sector].start + i]);
+			if(tu[1] < 0 || tu[1] > 1) continue;
+			if(tu[0] < 0) continue;
+			
+			hit = true;
+			break;
 		}
+		//vec2 tu = wall_intersection(state->position, pixel_direction, (wall){VEC2(-2, 2), VEC2(2, 2)});
+		
+		if(hit) {
+			float u = tu[1];
+
+			float t = tu[0];
+
+			vec2 hitpos = t * pixel_direction;
+			int height = 600 / t / cos(slice_orientation);
+
+			if(height > window_surface->h) height = window_surface->h;
+			for(int y = 0; y < height; ++y) {
+				int screen_y = y - height/2 + window_surface->h/2;
+				if(screen_y > window_surface->h-1) screen_y = window_surface->h-1;
+				if(screen_y < 0) screen_y = 0;
+				((uint32_t*)window_surface->pixels)[x + (screen_y * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255, 0, 0);
+			}
+		}	
 	}
 
 	SDL_UpdateWindowSurface(state->window);
