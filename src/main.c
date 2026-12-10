@@ -148,6 +148,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 		vec2 hitpos = t * pixel_direction;
 		if(u < 0 || u > 1) continue;
 		int height = 600 / t / cos(slice_orientation);
+		if(height > window_surface->h) height = window_surface->h;
 		for(int y = 0; y < height; ++y) {
 			int screen_y = y - height/2 + window_surface->h/2;
 			if(screen_y > window_surface->h-1) screen_y = window_surface->h-1;
@@ -158,5 +159,6 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 	SDL_UpdateWindowSurface(state->window);
 	state->deltatime = (SDL_GetTicksNS() - framestart_ns) * (double)1e-9;
+	printf("\rframe budget left: %f", 16 - state->deltatime * 1000);
 	return SDL_APP_CONTINUE;
 }
