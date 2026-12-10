@@ -10,6 +10,7 @@
 
 
 #include <vector.h>
+#include <wall.h>
 
 struct prog_state {
 	SDL_Window *window;
@@ -68,39 +69,11 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 
 
 typedef struct {
-	vec2 begin;
-	vec2 end;
-	int connection; // -1 for none (regular wall)
-} wall;
-
-typedef struct {
 	int start; // index in walls array
 	int size;
 } sector;
 
-wall walls[0];
 
-
-// https://en.wikipedia.org/wiki/Line%E2%80%93line_intersection
-vec2 line_intersection(vec2 a1, vec2 a2, vec2 b1, vec2 b2) {
-	
-	//float denom = 1/((a1[0] - a2[0]) * (b1[1] - b2[1]) - (a1[1] - a2[1]) * (b1[0] - b2[0]));
-	float denominator = 1. /
-		(
-		 ((a1[0] - a2[0])*(b1[1] - b2[1])) - ((a1[1] - a2[1])*(b1[0]-b2[0]))
-		 )
-		;
-	float t = 
-				//((a1[0] - b1[0]) * (b1[0] - b2[0]) - (a1[1] - b1[1]) * (b1[0] - b2[0])) *
-				//denom
-				(((a1[0]-b1[0])*(b1[1]-b2[1])) - ((a1[1]-b1[1])*(b1[0]-b2[0]))) * denominator
-		;
-	float u = 
-				-(((a1[0]-a2[0])*(a1[1]-b1[1])) - ((a1[1]-a2[1])*(a1[0]-b1[0]))) * denominator
-		;
-
-	return VEC2(t, u);
-}
 
 SDL_AppResult SDL_AppIterate(void *appstate) {
 	uint64_t framestart_ns = SDL_GetTicksNS();
@@ -138,7 +111,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 		((uint32_t*)window_surface->pixels)[center_pixel + (int)(pixel_direction[1] * 200) * pitch32 + (int)(pixel_direction[0] * 200)] = SDL_MapSurfaceRGB(window_surface, 255, 0, 255);
 
-		vec2 tu = line_intersection(state->position, state->position + pixel_direction, VEC2(-2, 2), VEC2(2, 2));
+		vec2 tu = wall_intersection(state->position, pixel_direction, (wall){VEC2(-2, 2), VEC2(2, 2)});
 		
 		float u = tu[1];
 

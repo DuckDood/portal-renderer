@@ -9,7 +9,9 @@ srcflag -Iinclude
 buildflag -lSDL3
 buildflag -lm
 
-src main.c
+src wall.c
+
+src main.c 
 
 build doom
 
