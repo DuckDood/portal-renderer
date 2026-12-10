@@ -57,6 +57,7 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 
 typedef float vec2 __attribute__ ((vector_size (sizeof(float)*2)));
 #define VEC2(x,y) ((vec2){x,y})
+#define VEC2ZERO ((vec2){0})
 
 
 typedef struct {
@@ -72,6 +73,27 @@ typedef struct {
 
 wall walls[0];
 
+
+// https://en.wikipedia.org/wiki/Line%E2%80%93line_intersection
+vec2 line_intersection(vec2 a1, vec2 a2, vec2 b1, vec2 b2) {
+	
+	//float denom = 1/((a1[0] - a2[0]) * (b1[1] - b2[1]) - (a1[1] - a2[1]) * (b1[0] - b2[0]));
+	float denominator = 1. /
+		(
+		 ((a1[0] - a2[0])*(b1[1] - b2[1])) - ((a1[1] - a2[1])*(b1[0]-b2[0]))
+		 )
+		;
+	float t = 
+				//((a1[0] - b1[0]) * (b1[0] - b2[0]) - (a1[1] - b1[1]) * (b1[0] - b2[0])) *
+				//denom
+				(((a1[0]-b1[0])*(b1[1]-b2[1])) - ((a1[1]-b1[1])*(b1[0]-b2[0]))) * denominator
+		;
+	float u = 
+				-(((a1[0]-a2[0])*(a1[1]-b1[1])) - ((a1[1]-a2[1])*(a1[0]-b1[0]))) * denominator
+		;
+
+	return VEC2(t, u);
+}
 
 SDL_AppResult SDL_AppIterate(void *appstate) {
 	struct prog_state *state = appstate;
@@ -89,17 +111,28 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 		int center_pixel = (int)(window_surface->h / 2 * pitch32) + window_surface->w / 2;
 
 		//float pixel_orientation = (float)x / window_surface->w;
-		float pixel_orientation = atan2((float)x/window_surface->w - 0.5, 1) + orientation; 
+		float slice_orientation = atan2(((float)x / window_surface->w * 2 - 1), 1);
+		float pixel_orientation = slice_orientation + orientation;
 		vec2 pixel_direction = VEC2(cos(pixel_orientation), sin(pixel_orientation));
 
 		vec2 general_direction = VEC2(cos(orientation), sin(orientation));
 
-		((uint32_t*)window_surface->pixels)[center_pixel + (int)(pixel_direction[1] * 200) * pitch32 + (int)(pixel_direction[0] * 200)] = SDL_MapSurfaceRGB(window_surface, 105, 105, 105);
-		((uint32_t*)window_surface->pixels)[center_pixel + (int)(general_direction[1] * 200) * pitch32 + (int)(general_direction[0] * 200)] = SDL_MapSurfaceRGB(window_surface, 255, 0, 255);
+		((uint32_t*)window_surface->pixels)[center_pixel + (int)(pixel_direction[1] * 200) * pitch32 + (int)(pixel_direction[0] * 200)] = SDL_MapSurfaceRGB(window_surface, 255, 0, 255);
 
+		vec2 tu = line_intersection(VEC2ZERO, pixel_direction, VEC2(-2, 2), VEC2(2, 2));
 		
-		for(int y = 0; y < window_surface->h; ++y) {
-			//((uint32_t*)window_surface->pixels)[x + (y * window_surface->pitch / sizeof(uint32_t))] = SDL_MapSurfaceRGB(window_surface, pixel_direction[0] * 255, pixel_direction[1] * 255, 0);
+		float u = tu[1];
+
+		float t = tu[0];
+
+		vec2 hitpos = t * pixel_direction;
+		if(u < 0 || u > 1) continue;
+		int height = 600 / (t + 1) / cos(slice_orientation);
+		for(int y = 0; y < height; ++y) {
+			int screen_y = y - height/2 + window_surface->h/2;
+			if(screen_y > window_surface->h) screen_y = window_surface->h;
+			if(screen_y < 0) screen_y = 0;
+			((uint32_t*)window_surface->pixels)[x + (screen_y * window_surface->pitch / sizeof(uint32_t))] = SDL_MapSurfaceRGB(window_surface, 255, 0, 0);
 		}
 	}
 
