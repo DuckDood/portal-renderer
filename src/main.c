@@ -140,6 +140,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 		float t = tu[0];
 
+		if(t < 0) continue;
 		vec2 hitpos = t * pixel_direction;
 		if(u < 0 || u > 1) continue;
 		int height = 600 / (t + 1) / cos(slice_orientation);
