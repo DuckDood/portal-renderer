@@ -66,6 +66,13 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 		case SDL_EVENT_QUIT:
 			return SDL_APP_SUCCESS;
 			break;
+		case SDL_EVENT_KEY_DOWN:
+			switch(event->key.key) {
+				case SDLK_N:
+					state->current_sector++;
+					break;
+			}
+			break;
 	}
 
 	return SDL_APP_CONTINUE;
@@ -81,10 +88,11 @@ typedef struct {
 } sector;
 
 wall walls[] = {
+	// sector 1
 	(wall){
 		.begin = {-1, 1},
 		.end = {1, 1},
-		.connection = -1
+		.connection = 1
 	},
 	(wall){
 		.begin = {1, 1},
@@ -100,7 +108,30 @@ wall walls[] = {
 		.begin = {-1, -1},
 		.end = {-1, 1},
 		.connection = -1
-	}
+	},
+	
+
+	// sector 2
+	(wall){
+		.begin = {-1, 3},
+		.end = {1, 3},
+		.connection = -1
+	},
+	(wall){
+		.begin = {1, 3},
+		.end = {1, 1},
+		.connection = -1
+	},
+	(wall){
+		.begin = {-1, 1},
+		.end = {-1, 3},
+		.connection = -1
+	},
+	(wall){
+		.begin = {-1, 1},
+		.end = {1, 1},
+		.connection = 0
+	},
 };
 
 sector sectors[] = {
@@ -109,6 +140,12 @@ sector sectors[] = {
 		.height = 1,
 		.start = 0,
 		.size = 4
+	},
+	(sector){
+		.floor_height = 0,
+		.height = 1,
+		.start = 4,
+		.size = 3
 	}
 };
 
@@ -152,13 +189,29 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 		vec2 tu;
 		_Bool hit = false;
-		for(int i = 0; i < sectors[state->current_sector].size; ++i) {
-			tu = wall_intersection(state->position, pixel_direction, walls[sectors[state->current_sector].start + i]);
-			if(tu[1] < 0 || tu[1] > 1) continue;
-			if(tu[0] < 0) continue;
-			
-			hit = true;
-			break;
+		_Bool check_another = true;
+
+		wall this_wall;
+		int sector_queue[8];
+		int sector_top = 0;
+		sector_queue[sector_top++] = state->current_sector;
+		while(check_another) {
+			check_another = false;
+			for(int i = 0; i < sectors[sector_queue[sector_top-1]].size; ++i) {
+				this_wall = walls[sectors[sector_queue[sector_top-1]].start + i];
+				tu = wall_intersection(state->position, pixel_direction, this_wall);
+
+				if(tu[1] < 0 || tu[1] > 1) continue;
+				if(tu[0] < 0) continue;
+
+				if(this_wall.connection == -1) {
+					hit = true;
+				} else {
+					check_another = true;
+					sector_queue[sector_top++] = this_wall.connection;
+				}
+				break;
+			}
 		}
 		//vec2 tu = wall_intersection(state->position, pixel_direction, (wall){VEC2(-2, 2), VEC2(2, 2)});
 		
@@ -175,7 +228,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 				int screen_y = y - height/2 + window_surface->h/2;
 				if(screen_y > window_surface->h-1) screen_y = window_surface->h-1;
 				if(screen_y < 0) screen_y = 0;
-				((uint32_t*)window_surface->pixels)[x + (screen_y * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255 / (t+1), 0, 0);
+				((uint32_t*)window_surface->pixels)[x + (screen_y * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255 / (t+1), (sector_queue[sector_top-1]) * 64, 0);
 			}
 		}	
 	}
