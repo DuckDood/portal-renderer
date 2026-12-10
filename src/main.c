@@ -194,12 +194,13 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 		wall this_wall;
 		int sector_queue[8];
 		int sector_top = 0;
+		int prev_sector = state->current_sector;
 		sector_queue[sector_top++] = state->current_sector;
 		while(check_another) {
 			check_another = false;
 			for(int i = 0; i < sectors[sector_queue[sector_top-1]].size; ++i) {
 				this_wall = walls[sectors[sector_queue[sector_top-1]].start + i];
-				if(this_wall.connection == sector_queue[sector_top-1]) continue; // dont follow if its just the portal back into the current sector
+				if(this_wall.connection == prev_sector) continue; // dont follow if its just the portal back into the current sector
 				tu = wall_intersection(state->position, pixel_direction, this_wall);
 
 				if(tu[1] < 0 || tu[1] > 1) continue;
@@ -209,6 +210,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 					hit = true;
 				} else {
 					check_another = true;
+					prev_sector = sector_queue[sector_top-1];
 					sector_queue[sector_top++] = this_wall.connection;
 				}
 				break;
