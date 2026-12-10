@@ -175,7 +175,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 				int screen_y = y - height/2 + window_surface->h/2;
 				if(screen_y > window_surface->h-1) screen_y = window_surface->h-1;
 				if(screen_y < 0) screen_y = 0;
-				((uint32_t*)window_surface->pixels)[x + (screen_y * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255, 0, 0);
+				((uint32_t*)window_surface->pixels)[x + (screen_y * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255 / (t+1), 0, 0);
 			}
 		}	
 	}
