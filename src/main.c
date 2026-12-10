@@ -16,6 +16,8 @@ struct prog_state {
 
 	vec2 position;
 	float orientation;
+
+	float deltatime;
 };
 
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
@@ -33,6 +35,7 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
 
 	state->position = VEC2ZERO;
 	state->orientation = 0;
+	state->deltatime = 0;
 
 
 	return SDL_APP_CONTINUE;
@@ -100,21 +103,22 @@ vec2 line_intersection(vec2 a1, vec2 a2, vec2 b1, vec2 b2) {
 }
 
 SDL_AppResult SDL_AppIterate(void *appstate) {
+	uint64_t framestart_ns = SDL_GetTicksNS();
 	struct prog_state *state = appstate;
 
 	const _Bool *kbd_state = SDL_GetKeyboardState(NULL);
 
 	if(kbd_state[SDL_SCANCODE_LEFT]) {
-		state->orientation += 0.01;
+		state->orientation += 5 * state->deltatime;
 	}
 	if(kbd_state[SDL_SCANCODE_RIGHT]) {
-		state->orientation -= 0.01;
+		state->orientation -= 5 * state->deltatime;
 	}
 	if(kbd_state[SDL_SCANCODE_UP]) {
-		state->position += VEC2(cos(state->orientation), sin(state->orientation)) * 0.1f;
+		state->position += VEC2(cos(state->orientation), sin(state->orientation)) * state->deltatime * 5;
 	}
 	if(kbd_state[SDL_SCANCODE_DOWN]) {
-		state->position -= VEC2(cos(state->orientation), sin(state->orientation)) * 0.1f;
+		state->position -= VEC2(cos(state->orientation), sin(state->orientation)) * state->deltatime * 5;
 	}
 	
 	SDL_Surface *window_surface = SDL_GetWindowSurface(state->window);
@@ -153,5 +157,6 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	}
 
 	SDL_UpdateWindowSurface(state->window);
+	state->deltatime = (SDL_GetTicksNS() - framestart_ns) * (double)1e-9;
 	return SDL_APP_CONTINUE;
 }
