@@ -14,6 +14,8 @@
 struct prog_state {
 	SDL_Window *window;
 
+	vec2 position;
+	float orientation;
 };
 
 SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
@@ -28,6 +30,9 @@ SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
 	if(state->window == NULL) {
 		goto EXIT;
 	}
+
+	state->position = VEC2ZERO;
+	state->orientation = 0;
 
 
 	return SDL_APP_CONTINUE;
@@ -96,6 +101,21 @@ vec2 line_intersection(vec2 a1, vec2 a2, vec2 b1, vec2 b2) {
 
 SDL_AppResult SDL_AppIterate(void *appstate) {
 	struct prog_state *state = appstate;
+
+	const _Bool *kbd_state = SDL_GetKeyboardState(NULL);
+
+	if(kbd_state[SDL_SCANCODE_LEFT]) {
+		state->orientation += 0.01;
+	}
+	if(kbd_state[SDL_SCANCODE_RIGHT]) {
+		state->orientation -= 0.01;
+	}
+	if(kbd_state[SDL_SCANCODE_UP]) {
+		state->position += VEC2(cos(state->orientation), sin(state->orientation)) * 0.1f;
+	}
+	if(kbd_state[SDL_SCANCODE_DOWN]) {
+		state->position -= VEC2(cos(state->orientation), sin(state->orientation)) * 0.1f;
+	}
 	
 	SDL_Surface *window_surface = SDL_GetWindowSurface(state->window);
 	SDL_ClearSurface(window_surface, 0, 0, 0, 255);
@@ -103,22 +123,18 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	const int pitch = window_surface->pitch;
 	const int pitch32 = window_surface->pitch / sizeof(uint32_t);
 	
-	vec2 pos = VEC2(0,0);
-	float orientation = SDL_GetTicks() / 1000.;
 
 	for(int x = 0; x < window_surface->w; ++x) {
 		int center_pixel = (int)(window_surface->h / 2 * pitch32) + window_surface->w / 2;
 
 		//float pixel_orientation = (float)x / window_surface->w;
 		float slice_orientation = atan2(((float)x / window_surface->w * 2 - 1), 1);
-		float pixel_orientation = slice_orientation + orientation;
+		float pixel_orientation = slice_orientation + state->orientation;
 		vec2 pixel_direction = VEC2(cos(pixel_orientation), sin(pixel_orientation));
-
-		vec2 general_direction = VEC2(cos(orientation), sin(orientation));
 
 		((uint32_t*)window_surface->pixels)[center_pixel + (int)(pixel_direction[1] * 200) * pitch32 + (int)(pixel_direction[0] * 200)] = SDL_MapSurfaceRGB(window_surface, 255, 0, 255);
 
-		vec2 tu = line_intersection(VEC2ZERO, pixel_direction, VEC2(-2, 2), VEC2(2, 2));
+		vec2 tu = line_intersection(state->position, state->position + pixel_direction, VEC2(-2, 2), VEC2(2, 2));
 		
 		float u = tu[1];
 
@@ -131,7 +147,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 			int screen_y = y - height/2 + window_surface->h/2;
 			if(screen_y > window_surface->h) screen_y = window_surface->h;
 			if(screen_y < 0) screen_y = 0;
-			((uint32_t*)window_surface->pixels)[x + (screen_y * window_surface->pitch / sizeof(uint32_t))] = SDL_MapSurfaceRGB(window_surface, 255, 0, 0);
+			((uint32_t*)window_surface->pixels)[x + (screen_y * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255, 0, 0);
 		}
 	}
 
