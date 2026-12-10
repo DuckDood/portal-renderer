@@ -145,7 +145,7 @@ sector sectors[] = {
 		.floor_height = 0,
 		.height = 1,
 		.start = 4,
-		.size = 3
+		.size = 4
 	}
 };
 
@@ -199,6 +199,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 			check_another = false;
 			for(int i = 0; i < sectors[sector_queue[sector_top-1]].size; ++i) {
 				this_wall = walls[sectors[sector_queue[sector_top-1]].start + i];
+				if(this_wall.connection == sector_queue[sector_top-1]) continue; // dont follow if its just the portal back into the current sector
 				tu = wall_intersection(state->position, pixel_direction, this_wall);
 
 				if(tu[1] < 0 || tu[1] > 1) continue;
