@@ -143,7 +143,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 		if(t < 0) continue;
 		vec2 hitpos = t * pixel_direction;
 		if(u < 0 || u > 1) continue;
-		int height = 600 / (t + 1) / cos(slice_orientation);
+		int height = 600 / t / cos(slice_orientation);
 		for(int y = 0; y < height; ++y) {
 			int screen_y = y - height/2 + window_surface->h/2;
 			if(screen_y > window_surface->h-1) screen_y = window_surface->h-1;
