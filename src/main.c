@@ -205,9 +205,9 @@ sector sectors[] = {
 	}
 };
 
-int inside_sector(vec2 position, int previous_sector) {
+int inside_sector(vec2 position, int this_sector) {
 	// assume consistent winding order
-	sector current_sector = sectors[previous_sector];
+	sector current_sector = sectors[this_sector];
 
 	int side = 0;
 
@@ -230,6 +230,7 @@ int inside_sector(vec2 position, int previous_sector) {
 
 	return true;
 }
+
 
 
 SDL_AppResult SDL_AppIterate(void *appstate) {
