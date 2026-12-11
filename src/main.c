@@ -205,6 +205,31 @@ sector sectors[] = {
 	}
 };
 
+int inside_sector(vec2 position, int previous_sector) {
+	// assume consistent winding order
+	sector current_sector = sectors[previous_sector];
+
+	int side = 0;
+
+	for(int i = 0; i < current_sector.size; ++i) {
+		wall current_wall = walls[current_sector.start + i];
+		vec2 current_wall_perpendicular = current_wall.begin - current_wall.end;
+		float temp = current_wall_perpendicular[0];
+		current_wall_perpendicular[0] = current_wall_perpendicular[1];
+		current_wall_perpendicular[1] = -temp;
+
+		int this_side = (DOT(current_wall_perpendicular, position - current_wall.end) > 0) * 2 - 1;
+		printf("side%i: %i\n", i, this_side);
+		if(side == 0) {
+			side = this_side;
+			continue;
+		} else if(side != this_side) {
+			return false;
+		}
+	}
+
+	return true;
+}
 
 
 SDL_AppResult SDL_AppIterate(void *appstate) {
