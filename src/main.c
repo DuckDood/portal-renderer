@@ -186,8 +186,8 @@ sector sectors[] = {
 		.size = 4
 	},
 	(sector){
-		.floor_height = 0,
-		.height = 1,
+		.floor_height = 0.2,
+		.height = 0.8,
 		.start = 4,
 		.size = 4
 	},
@@ -319,14 +319,24 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 			float t = tu[0];
 
 			vec2 hitpos = t * pixel_direction;
-			int height = 600 / t / cos(slice_orientation);
+			int base_height = 600 / t / cos(slice_orientation);
+			int extra_height = (sectors[sector_queue[sector_top-1]].height - 1) * 600 / t / cos(slice_orientation);
+			int floor_height = sectors[sector_queue[sector_top-1]].floor_height * 600 / t / cos(slice_orientation);
 
-			if(height > window_surface->h) height = window_surface->h;
-			for(int y = 0; y < height; ++y) {
-				int screen_y = y - height/2 + window_surface->h/2;
-				if(screen_y > window_surface->h-1) screen_y = window_surface->h-1;
-				if(screen_y < 0) screen_y = 0;
-				((uint32_t*)window_surface->pixels)[x + (screen_y * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255 / (t+1), (sector_queue[sector_top-1]) * 64, 0);
+			int height = base_height + extra_height;
+
+			int screen_bottom = floor_height - base_height/2 + window_surface->h/2;
+			int screen_top = height + floor_height - base_height/2 + window_surface->h/2;
+
+			if(screen_bottom < 0) screen_bottom = 0;
+			if(screen_top > window_surface->h - 1) screen_top = window_surface->h - 1;
+
+
+			//height = 600*2;
+			for(int y = screen_bottom; y < screen_top; ++y) {
+				if(y < 0) continue;
+				if(y > window_surface->h-1) continue;
+				((uint32_t*)window_surface->pixels)[x + ((window_surface->h-y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255 / (t+1), (sector_queue[sector_top-1]) * 64, 0);
 			}
 		}	
 	}
