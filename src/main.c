@@ -123,14 +123,14 @@ wall walls[] = {
 		.connection = 2
 	},
 	(wall){
-		.begin = {-1, 1},
-		.end = {-1, 3},
-		.connection = -1
+		.begin = {1, 1},
+		.end = {-1, 1},
+		.connection = 0
 	},
 	(wall){
 		.begin = {-1, 1},
-		.end = {1, 1},
-		.connection = 0
+		.end = {-1, 3},
+		.connection = -1
 	},
 
 	// sector 3
@@ -145,14 +145,14 @@ wall walls[] = {
 		.connection = -1
 	},
 	(wall){
-		.begin = {1, 1},
-		.end = {1, 3},
-		.connection = 1
+		.begin = {3, 1},
+		.end = {1, 1},
+		.connection = 3
 	},
 	(wall){
 		.begin = {1, 1},
-		.end = {3, 1},
-		.connection = 3
+		.end = {1, 3},
+		.connection = 1
 	},
 
 	// sector 4
@@ -167,13 +167,13 @@ wall walls[] = {
 		.connection = -1
 	},
 	(wall){
-		.begin = {1, -1},
-		.end = {1, 1},
+		.begin = {3, -1},
+		.end = {1, -1},
 		.connection = -1
 	},
 	(wall){
 		.begin = {1, -1},
-		.end = {3, -1},
+		.end = {1, 1},
 		.connection = -1
 	},
 };
@@ -205,6 +205,7 @@ sector sectors[] = {
 	}
 };
 
+
 int inside_sector(vec2 position, int this_sector) {
 	// assume consistent winding order
 	sector current_sector = sectors[this_sector];
@@ -219,7 +220,6 @@ int inside_sector(vec2 position, int this_sector) {
 		current_wall_perpendicular[1] = -temp;
 
 		int this_side = (DOT(current_wall_perpendicular, position - current_wall.end) > 0) * 2 - 1;
-		printf("side%i: %i\n", i, this_side);
 		if(side == 0) {
 			side = this_side;
 			continue;
@@ -229,6 +229,16 @@ int inside_sector(vec2 position, int this_sector) {
 	}
 
 	return true;
+}
+
+int find_sector(vec2 position) {
+	// naive check
+	for(int i = 0; i < sizeof(sectors)/sizeof(sectors[0]); ++i) {
+		if(inside_sector(position, i)) {
+			return i;
+		}
+	}
+	return -1;
 }
 
 
@@ -257,6 +267,9 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 	const int pitch = window_surface->pitch;
 	const int pitch32 = window_surface->pitch / sizeof(uint32_t);
+
+	state->current_sector = find_sector(state->position);
+	if(state->current_sector == -1) state->current_sector = 0;
 	
 
 	for(int x = 0; x < window_surface->w; ++x) {
