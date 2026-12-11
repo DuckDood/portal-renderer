@@ -319,9 +319,9 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 			float t = tu[0];
 
 			vec2 hitpos = t * pixel_direction;
-			int base_height = 600 / t / cos(slice_orientation);
-			int extra_height = (sectors[sector_queue[sector_top-1]].height - 1) * 600 / t / cos(slice_orientation);
-			int floor_height = sectors[sector_queue[sector_top-1]].floor_height * 600 / t / cos(slice_orientation);
+			int base_height = window_surface->h / t / cos(slice_orientation);
+			int extra_height = (sectors[sector_queue[sector_top-1]].height - 1) * window_surface->h / t / cos(slice_orientation);
+			int floor_height = sectors[sector_queue[sector_top-1]].floor_height * window_surface->h / t / cos(slice_orientation);
 
 			int height = base_height + extra_height;
 
