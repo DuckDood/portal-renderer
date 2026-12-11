@@ -120,7 +120,7 @@ wall walls[] = {
 	(wall){
 		.begin = {1, 3},
 		.end = {1, 1},
-		.connection = -1
+		.connection = 2
 	},
 	(wall){
 		.begin = {-1, 1},
@@ -131,6 +131,50 @@ wall walls[] = {
 		.begin = {-1, 1},
 		.end = {1, 1},
 		.connection = 0
+	},
+
+	// sector 3
+	(wall){
+		.begin = {1, 3},
+		.end = {3, 3},
+		.connection = -1
+	},
+	(wall){
+		.begin = {3, 3},
+		.end = {3, 1},
+		.connection = -1
+	},
+	(wall){
+		.begin = {1, 1},
+		.end = {1, 3},
+		.connection = 1
+	},
+	(wall){
+		.begin = {1, 1},
+		.end = {3, 1},
+		.connection = 3
+	},
+
+	// sector 4
+	(wall){
+		.begin = {1, 1},
+		.end = {3, 1},
+		.connection = 2
+	},
+	(wall){
+		.begin = {3, 1},
+		.end = {3, -1},
+		.connection = -1
+	},
+	(wall){
+		.begin = {1, -1},
+		.end = {1, 1},
+		.connection = -1
+	},
+	(wall){
+		.begin = {1, -1},
+		.end = {3, -1},
+		.connection = -1
 	},
 };
 
@@ -145,6 +189,18 @@ sector sectors[] = {
 		.floor_height = 0,
 		.height = 1,
 		.start = 4,
+		.size = 4
+	},
+	(sector){
+		.floor_height = 0,
+		.height = 1,
+		.start = 8,
+		.size = 4
+	},
+	(sector){
+		.floor_height = 0,
+		.height = 1,
+		.start = 12,
 		.size = 4
 	}
 };
