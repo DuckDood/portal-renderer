@@ -250,10 +250,10 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	const _Bool *kbd_state = SDL_GetKeyboardState(NULL);
 
 	if(kbd_state[SDL_SCANCODE_LEFT]) {
-		state->orientation += 5 * state->deltatime;
+		state->orientation -= 5 * state->deltatime;
 	}
 	if(kbd_state[SDL_SCANCODE_RIGHT]) {
-		state->orientation -= 5 * state->deltatime;
+		state->orientation += 5 * state->deltatime;
 	}
 	if(kbd_state[SDL_SCANCODE_UP]) {
 		state->position += VEC2(cos(state->orientation), sin(state->orientation)) * state->deltatime * 5;
