@@ -190,12 +190,12 @@ sector sectors[] = {
 	},
 	(sector){
 		.floor_height = 0.45,
-		.height = 0.9,
+		.height = 0.5,
 		.start = 4,
 		.size = 4
 	},
 	(sector){
-		.floor_height = 1.1,
+		.floor_height = 0.9,
 		.height = 1,
 		.start = 8,
 		.size = 4
@@ -368,7 +368,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 					float base_height = window_surface->h / t / cos(slice_orientation);
 					float floor_height = (current_sector.floor_height - state->height) * window_surface->h / t / cos(slice_orientation);
-					float next_floor_height = (next_sector.floor_height - state->height) * window_surface->h / t / cos(slice_orientation);
+					float next_floor_height = (fmin(next_sector.floor_height, current_sector.floor_height + current_sector.height) - state->height) * window_surface->h / t / cos(slice_orientation);
 
 
 					int floor_screen_bottom = floor_height - base_height/2 + window_surface->h/2.;
@@ -385,7 +385,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, v * 255, 0, 255);
 					}
 					int ceil_height = (current_sector.floor_height + current_sector.height - state->height) * window_surface->h / t / cos(slice_orientation);
-					int next_ceil_height = (next_sector.floor_height + next_sector.height - state->height) * window_surface->h / t / cos(slice_orientation);
+					int next_ceil_height = (fmax(next_sector.floor_height + next_sector.height, current_sector.floor_height) - state->height) * window_surface->h / t / cos(slice_orientation);
 
 					int ceil_screen_bottom = next_ceil_height - base_height/2 + window_surface->h/2.;
 					int ceil_screen_top = ceil_height - base_height/2 + window_surface->h/2.;
