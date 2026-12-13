@@ -355,6 +355,10 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 					for(int ceil_y = fmax(fmax(screen_top,bounds[0])+1, 0); ceil_y < bounds[1]; ++ceil_y) {
 						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-(int)ceil_y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 0, 255, 255);
 					}
+
+					for(int floor_y = bounds[0]; floor_y < fmin(fmin(screen_bottom, bounds[1])-1, window_surface->h-1); ++floor_y) {
+						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-(int)floor_y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255, 0, 255);
+					}
 					//((uint32_t*)window_surface->pixels)[x + ((window_surface->h-(int)fmax(screen_top,0)-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255, 0, 255);
 					//((uint32_t*)window_surface->pixels)[x + ((window_surface->h-(int)bounds[1]-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255, 255, 0);
 
@@ -410,6 +414,10 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 					for(int ceil_y = fmax(fmax(ceil_screen_top, bounds[0])+1, 0); ceil_y < bounds[1]; ++ceil_y) {
 						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-(int)ceil_y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 0, 255, 255);
+					}
+
+					for(int floor_y = bounds[0]; floor_y < fmin(fmin(floor_screen_bottom, bounds[1])-1, window_surface->h-1); ++floor_y) {
+						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-(int)floor_y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255, 0, 255);
 					}
 
 					bounds[1] = fmax(fmin(fmin(ceil_screen_bottom, bounds[1]), ceil_screen_top), 0);
