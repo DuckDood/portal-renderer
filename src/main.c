@@ -189,13 +189,13 @@ sector sectors[] = {
 		.size = 4
 	},
 	(sector){
-		.floor_height = 0.2,
+		.floor_height = 0.45,
 		.height = 0.9,
 		.start = 4,
 		.size = 4
 	},
 	(sector){
-		.floor_height = 0.4,
+		.floor_height = 1.1,
 		.height = 1,
 		.start = 8,
 		.size = 4
@@ -272,6 +272,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	const int pitch32 = window_surface->pitch / sizeof(uint32_t);
 
 	state->current_sector = find_sector(state->position);
+	if(state->current_sector == -1) state->current_sector = 0;
 
 	state->height += state->y_vel * state->deltatime;
 	if(state->height < sectors[state->current_sector].floor_height) {
@@ -284,7 +285,6 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 		state->y_vel -= 10 * state->deltatime;
 	}
 
-	if(state->current_sector == -1) state->current_sector = 0;
 	
 
 	for(int x = 0; x < window_surface->w; ++x) {
@@ -295,7 +295,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 		float pixel_orientation = slice_orientation + state->orientation;
 		vec2 pixel_direction = VEC2(cos(pixel_orientation), sin(pixel_orientation));
 
-		((uint32_t*)window_surface->pixels)[center_pixel + (int)(pixel_direction[1] * 200) * pitch32 + (int)(pixel_direction[0] * 200)] = SDL_MapSurfaceRGB(window_surface, 255, 0, 255);
+		//((uint32_t*)window_surface->pixels)[center_pixel + (int)(pixel_direction[1] * 200) * pitch32 + (int)(pixel_direction[0] * 200)] = SDL_MapSurfaceRGB(window_surface, 255, 0, 255);
 
 		vec2 tu;
 		_Bool hit = false;
@@ -332,6 +332,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 		//vec2 tu = wall_intersection(state->position, pixel_direction, (wall){VEC2(-2, 2), VEC2(2, 2)});
 		
 		vec2 bounds = {0, window_surface->h-1};
+		sector_top = fmin(3, sector_top);
 		if(hit) {
 			for(int i = 0; i < sector_top; ++i) {
 				if(i == sector_top - 1) {
@@ -356,7 +357,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 					for(int y = screen_bottom; y < screen_top; ++y) {
 						//if(y < 0) continue;
 						//if(y > window_surface->h-1) continue;
-						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255 / (t+1), (i) * 64, 0);
+						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 0, 255 / (t+1), 0);
 					}
 				} else {
 					sector current_sector = sectors[sector_queue[i]];
@@ -376,9 +377,12 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 					if(floor_screen_top > bounds[1]) floor_screen_top = bounds[1];
 
 					for(int y = floor_screen_bottom; y < floor_screen_top; ++y) {
-						if(y < 0) continue;
-						if(y > window_surface->h-1) continue;
-						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255 / (t+1), (i) * 64, 0);
+						//if(y < 0) continue;
+						//if(y > window_surface->h-1) continue;
+						//float v = (float)(y - floor_screen_bottom)/(floor_screen_top - floor_screen_bottom);
+						float v = 0.5;
+						//((uint32_t*)window_surface->pixels)[x + ((window_surface->h-y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255 / (t+1), 0, 0);
+						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, v * 255, 0, 255);
 					}
 					int ceil_height = (current_sector.floor_height + current_sector.height - state->height) * window_surface->h / t / cos(slice_orientation);
 					int next_ceil_height = (next_sector.floor_height + next_sector.height - state->height) * window_surface->h / t / cos(slice_orientation);
@@ -391,10 +395,20 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 					for(int y = ceil_screen_bottom; y < ceil_screen_top; ++y) {
 						if(y < 0) continue;
 						if(y > window_surface->h-1) continue;
-						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255 / (t+1), (i) * 64, 0);
+						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 0, 0, 255 / (t+1));
 					}
-					bounds[1] = ceil_screen_top;
-					bounds[0] = floor_screen_bottom;
+					bounds[1] = fmin(fmin(ceil_screen_bottom, bounds[1]), ceil_screen_top);
+					bounds[0] = fmax(fmax(floor_screen_top, bounds[0]), floor_screen_bottom);
+					//printf("fstm: %f\n", fmax(floor_screen_top, bounds[0]));
+					//bounds[0] = floor_screen_bottom;
+
+					/*for(int y = bounds[0]; y < bounds[1]; ++y) {
+						if(y < 0) continue;
+						if(y > window_surface->h-1) continue;
+						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 0, 255, 0);
+					}*/
+
+					//break;
 
 				}
 			}
