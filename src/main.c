@@ -371,8 +371,8 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 					float next_floor_height = (fmin(next_sector.floor_height, current_sector.floor_height + current_sector.height) - state->height) * window_surface->h / t / cos(slice_orientation);
 
 
-					int floor_screen_bottom = floor_height - base_height/2 + window_surface->h/2.;
-					int floor_screen_top = next_floor_height - base_height/2 + window_surface->h/2.;
+					float floor_screen_bottom = floor_height - base_height/2 + window_surface->h/2.;
+					float floor_screen_top = next_floor_height - base_height/2 + window_surface->h/2.;
 					if(floor_screen_bottom < bounds[0]) floor_screen_bottom = bounds[0];
 					if(floor_screen_top > bounds[1]) floor_screen_top = bounds[1];
 
@@ -384,11 +384,11 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 						//((uint32_t*)window_surface->pixels)[x + ((window_surface->h-y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 255 / (t+1), 0, 0);
 						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, v * 255, 0, 255);
 					}
-					int ceil_height = (current_sector.floor_height + current_sector.height - state->height) * window_surface->h / t / cos(slice_orientation);
-					int next_ceil_height = (fmax(next_sector.floor_height + next_sector.height, current_sector.floor_height) - state->height) * window_surface->h / t / cos(slice_orientation);
+					float ceil_height = (current_sector.floor_height + current_sector.height - state->height) * window_surface->h / t / cos(slice_orientation);
+					float next_ceil_height = (fmax(next_sector.floor_height + next_sector.height, current_sector.floor_height) - state->height) * window_surface->h / t / cos(slice_orientation);
 
-					int ceil_screen_bottom = next_ceil_height - base_height/2 + window_surface->h/2.;
-					int ceil_screen_top = ceil_height - base_height/2 + window_surface->h/2.;
+					float ceil_screen_bottom = next_ceil_height - base_height/2 + window_surface->h/2.;
+					float ceil_screen_top = ceil_height - base_height/2 + window_surface->h/2.;
 					if(ceil_screen_bottom < bounds[0]) ceil_screen_bottom = bounds[0];
 					if(ceil_screen_top > bounds[1] - 1) ceil_screen_top = bounds[1] - 1;
 					
@@ -397,8 +397,9 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 						if(y > window_surface->h-1) continue;
 						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 0, 0, 255 / (t+1));
 					}
-					bounds[1] = fmin(fmin(ceil_screen_bottom, bounds[1]), ceil_screen_top);
-					bounds[0] = fmax(fmax(floor_screen_top, bounds[0]), floor_screen_bottom);
+					bounds[1] = fmax(fmin(fmin(ceil_screen_bottom, bounds[1]), ceil_screen_top), 0);
+					bounds[0] = fmin(fmax(fmax(floor_screen_top, bounds[0]), floor_screen_bottom), window_surface->h-1);
+
 					//printf("fstm: %f\n", fmax(floor_screen_top, bounds[0]));
 					//bounds[0] = floor_screen_bottom;
 
