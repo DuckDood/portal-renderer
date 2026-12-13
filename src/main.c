@@ -325,13 +325,13 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 					int bounds_size = bounds[1] - bounds[0];
 
-					int base_height = window_surface->h / t / cos(slice_orientation);
-					int extra_height = (current_sector.height - 1) * window_surface->h / t / cos(slice_orientation);
-					int floor_height = current_sector.floor_height * window_surface->h / t / cos(slice_orientation);
+					float base_height = window_surface->h / t / cos(slice_orientation);
+					float extra_height = (current_sector.height - 1) * window_surface->h / t / cos(slice_orientation);
+					float floor_height = current_sector.floor_height * window_surface->h / t / cos(slice_orientation);
 
 
-					int screen_bottom = floor_height - base_height/2 + window_surface->h/2;
-					int screen_top = base_height + extra_height + floor_height - base_height/2 + window_surface->h/2;
+					int screen_bottom = floor_height - base_height/2 + window_surface->h/2.;
+					int screen_top = base_height + extra_height + floor_height - base_height/2 + window_surface->h/2.;
 					if(screen_bottom < bounds[0]) screen_bottom = bounds[0];
 					if(screen_top > bounds[1]) screen_top = bounds[1];
 
@@ -350,13 +350,13 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 					int bounds_size = bounds[1] - bounds[0];
 
-					int base_height = window_surface->h / t / cos(slice_orientation);
-					int floor_height = current_sector.floor_height * window_surface->h / t / cos(slice_orientation);
-					int next_floor_height = next_sector.floor_height * window_surface->h / t / cos(slice_orientation);
+					float base_height = window_surface->h / t / cos(slice_orientation);
+					float floor_height = current_sector.floor_height * window_surface->h / t / cos(slice_orientation);
+					float next_floor_height = next_sector.floor_height * window_surface->h / t / cos(slice_orientation);
 
 
-					int floor_screen_bottom = floor_height - base_height/2 + window_surface->h/2;
-					int floor_screen_top = next_floor_height - base_height/2 + window_surface->h/2;
+					int floor_screen_bottom = floor_height - base_height/2 + window_surface->h/2.;
+					int floor_screen_top = next_floor_height - base_height/2 + window_surface->h/2.;
 					if(floor_screen_bottom < bounds[0]) floor_screen_bottom = bounds[0];
 					if(floor_screen_top > bounds[1]) floor_screen_top = bounds[1];
 
@@ -368,8 +368,8 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 					int ceil_height = (current_sector.floor_height + current_sector.height) * window_surface->h / t / cos(slice_orientation);
 					int next_ceil_height = (next_sector.floor_height + next_sector.height) * window_surface->h / t / cos(slice_orientation);
 
-					int ceil_screen_bottom = next_ceil_height - base_height/2 + window_surface->h/2;
-					int ceil_screen_top = ceil_height - base_height/2 + window_surface->h/2;
+					int ceil_screen_bottom = next_ceil_height - base_height/2 + window_surface->h/2.;
+					int ceil_screen_top = ceil_height - base_height/2 + window_surface->h/2.;
 					if(ceil_screen_bottom < bounds[0]) ceil_screen_bottom = bounds[0];
 					if(ceil_screen_top > bounds[1] - 1) ceil_screen_top = bounds[1] - 1;
 					
