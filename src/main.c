@@ -131,7 +131,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	} 
 	
 	SDL_Surface *real_window_surface = SDL_GetWindowSurface(state->window);
-	SDL_Surface *window_surface = SDL_CreateSurface(real_window_surface->w / 4, real_window_surface->h / 4, SDL_PIXELFORMAT_RGBA32);
+	SDL_Surface *window_surface = SDL_CreateSurface(real_window_surface->w / 4, real_window_surface->h / 4 + 3, SDL_PIXELFORMAT_RGBA32);
 	SDL_ClearSurface(window_surface, 0, 0, 0, 255);
 
 	const int pitch = window_surface->pitch;
@@ -310,7 +310,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 		}
 	}
 
-	SDL_BlitSurfaceScaled(window_surface, NULL, real_window_surface, NULL, SDL_SCALEMODE_NEAREST);
+	SDL_BlitSurfaceScaled(window_surface, &(SDL_Rect){0, 2, window_surface->w, window_surface->h-3}, real_window_surface, NULL, SDL_SCALEMODE_NEAREST);
 	SDL_DestroySurface(window_surface);
 	SDL_UpdateWindowSurface(state->window);
 	state->deltatime = (SDL_GetTicksNS() - framestart_ns) * (double)1e-9;
