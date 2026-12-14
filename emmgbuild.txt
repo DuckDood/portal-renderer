@@ -10,6 +10,7 @@ buildflag -lSDL3
 buildflag -lm
 
 src wall.c
+src sector.c
 
 src main.c 
 

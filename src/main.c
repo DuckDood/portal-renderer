@@ -1,6 +1,6 @@
-#include <SDL3/SDL_scancode.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stdbool.h>
 #include <math.h>
 
 #define SDL_MAIN_USE_CALLBACKS
@@ -8,10 +8,16 @@
 #include <SDL3/SDL_main.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_surface.h>
+#include <SDL3/SDL_scancode.h>
+
 
 
 #include <vector.h>
 #include <wall.h>
+#include <sector.h>
+
+
+#include "data.h"
 
 struct prog_state {
 	SDL_Window *window;
@@ -94,170 +100,6 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 }
 
 
-typedef struct {
-	int start; // index in walls array
-	int size;
-
-	float height;
-	float floor_height;
-} sector;
-
-wall walls[] = {
-	// sector 1
-	(wall){
-		.begin = {-1, 1},
-		.end = {1, 1},
-		.connection = 1
-	},
-	(wall){
-		.begin = {1, 1},
-		.end = {1, -1},
-		.connection = -1
-	},
-	(wall){
-		.begin = {1, -1},
-		.end = {-1, -1},
-		.connection = -1
-	},
-	(wall){
-		.begin = {-1, -1},
-		.end = {-1, 1},
-		.connection = -1
-	},
-	
-
-	// sector 2
-	(wall){
-		.begin = {-1, 3},
-		.end = {1, 3},
-		.connection = -1
-	},
-	(wall){
-		.begin = {1, 3},
-		.end = {1, 1},
-		.connection = 2
-	},
-	(wall){
-		.begin = {1, 1},
-		.end = {-1, 1},
-		.connection = 0
-	},
-	(wall){
-		.begin = {-1, 1},
-		.end = {-1, 3},
-		.connection = -1
-	},
-
-	// sector 3
-	(wall){
-		.begin = {1, 3},
-		.end = {3, 3},
-		.connection = -1
-	},
-	(wall){
-		.begin = {3, 3},
-		.end = {3, 1},
-		.connection = -1
-	},
-	(wall){
-		.begin = {3, 1},
-		.end = {1, 1},
-		.connection = 3
-	},
-	(wall){
-		.begin = {1, 1},
-		.end = {1, 3},
-		.connection = 1
-	},
-
-	// sector 4
-	(wall){
-		.begin = {1, 1},
-		.end = {3, 1},
-		.connection = 2
-	},
-	(wall){
-		.begin = {3, 1},
-		.end = {3, -1},
-		.connection = -1
-	},
-	(wall){
-		.begin = {3, -1},
-		.end = {1, -1},
-		.connection = -1
-	},
-	(wall){
-		.begin = {1, -1},
-		.end = {1, 1},
-		.connection = -1
-	},
-};
-
-sector sectors[] = {
-	(sector){
-		.floor_height = 0,
-		.height = 1,
-		.start = 0,
-		.size = 4
-	},
-	(sector){
-		.floor_height = 0.2,
-		.height = 1.2,
-		.start = 4,
-		.size = 4
-	},
-	(sector){
-		.floor_height = 0.6,
-		.height = 1,
-		.start = 8,
-		.size = 4
-	},
-	(sector){
-		.floor_height = 0,
-		.height = 1.3,
-		.start = 12,
-		.size = 4
-	}
-};
-
-
-int inside_sector(vec2 position, int this_sector) {
-	// assume consistent winding order
-	sector current_sector = sectors[this_sector];
-
-	int side = 0;
-
-	for(int i = 0; i < current_sector.size; ++i) {
-		wall current_wall = walls[current_sector.start + i];
-		vec2 current_wall_perpendicular = current_wall.begin - current_wall.end;
-		float temp = current_wall_perpendicular[0];
-		current_wall_perpendicular[0] = current_wall_perpendicular[1];
-		current_wall_perpendicular[1] = -temp;
-
-		int this_side = (DOT(current_wall_perpendicular, position - current_wall.end) > 0) * 2 - 1;
-		if(side == 0) {
-			side = this_side;
-			continue;
-		} else if(side != this_side) {
-			return false;
-		}
-	}
-
-	return true;
-}
-
-int find_sector(vec2 position) {
-	// naive check
-	for(int i = 0; i < sizeof(sectors)/sizeof(sectors[0]); ++i) {
-		if(inside_sector(position, i)) {
-			return i;
-		}
-	}
-	return -1;
-}
-
-
-
 SDL_AppResult SDL_AppIterate(void *appstate) {
 	uint64_t framestart_ns = SDL_GetTicksNS();
 	struct prog_state *state = appstate;
@@ -294,7 +136,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	const int pitch = window_surface->pitch;
 	const int pitch32 = window_surface->pitch / sizeof(uint32_t);
 
-	state->current_sector = find_sector(state->position);
+	state->current_sector = find_sector(state->position, sectors, sizeof(sectors)/sizeof(sectors[0]), walls);
 	if(state->current_sector == -1) state->current_sector = 0;
 
 	state->height += state->y_vel * state->deltatime;
