@@ -291,7 +291,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 		int center_pixel = (int)(window_surface->h / 2 * pitch32) + window_surface->w / 2;
 
 		//float pixel_orientation = (float)x / window_surface->w;
-		float slice_orientation = atan2(((float)x / window_surface->w * 2 - 1), 1);
+		float slice_orientation = atan2(((float)x / window_surface->w * 2 - 1) * window_surface->w / window_surface->h, 1);
 		float pixel_orientation = slice_orientation + state->orientation;
 		vec2 pixel_direction = VEC2(cos(pixel_orientation), sin(pixel_orientation));
 
