@@ -197,7 +197,6 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 		//vec2 tu = wall_intersection(state->position, pixel_direction, (wall){VEC2(-2, 2), VEC2(2, 2)});
 		
 		vec2 bounds = {0, window_surface->h-1};
-		sector_top = fmin(3, sector_top);
 		float yshear_offset = tan(state->pitch) * window_surface->h /2;
 		if(hit) {
 			for(int i = 0; i < sector_top; ++i) {
