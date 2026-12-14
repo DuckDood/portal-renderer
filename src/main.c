@@ -270,9 +270,11 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 
 	if(kbd_state[SDL_SCANCODE_APOSTROPHE]) {
 		state->pitch-=0.01 + state->deltatime;
+		if(state->pitch < -3.1415/2/2) state->pitch = -3.1415/2/2;
 	}
 	if(kbd_state[SDL_SCANCODE_SLASH]) {
 		state->pitch+=0.01 + state->deltatime;
+		if(state->pitch > 3.1415/2/2) state->pitch = 3.1415/2/2;
 	} 
 	
 	SDL_Surface *window_surface = SDL_GetWindowSurface(state->window);
@@ -296,7 +298,6 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	}
 
 	
-
 	for(int x = 0; x < window_surface->w; ++x) {
 		int center_pixel = (int)(window_surface->h / 2 * pitch32) + window_surface->w / 2;
 
