@@ -79,6 +79,15 @@ SDL_AppResult SDL_AppEvent(void *appstate, SDL_Event *event) {
 					break;
 			}
 			break;
+		case SDL_EVENT_MOUSE_MOTION:
+			state->orientation += event->motion.xrel / 600;
+			state->pitch += event->motion.yrel / 600;
+			if(state->pitch < -3.1415/2/2) state->pitch = -3.1415/2/2;
+			if(state->pitch > 3.1415/2/2) state->pitch = 3.1415/2/2;
+			break;
+		case SDL_EVENT_MOUSE_BUTTON_DOWN:
+			SDL_SetWindowRelativeMouseMode(state->window, !SDL_GetWindowRelativeMouseMode(state->window));
+			break;
 	}
 
 	return SDL_APP_CONTINUE;
@@ -261,6 +270,8 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	if(kbd_state[SDL_SCANCODE_RIGHT]) {
 		state->orientation += 5 * state->deltatime;
 	}
+
+	
 	if(kbd_state[SDL_SCANCODE_UP]) {
 		state->position += VEC2(cos(state->orientation), sin(state->orientation)) * state->deltatime * 5;
 	}
