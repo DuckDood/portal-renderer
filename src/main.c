@@ -311,6 +311,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 	}
 
 	SDL_BlitSurfaceScaled(window_surface, NULL, real_window_surface, NULL, SDL_SCALEMODE_NEAREST);
+	SDL_DestroySurface(window_surface);
 	SDL_UpdateWindowSurface(state->window);
 	state->deltatime = (SDL_GetTicksNS() - framestart_ns) * (double)1e-9;
 	printf("\rframe budget left: %f", 16 - state->deltatime * 1000);
