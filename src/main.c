@@ -356,7 +356,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 		
 		vec2 bounds = {0, window_surface->h-1};
 		sector_top = fmin(3, sector_top);
-		float updown = tan(state->pitch) * window_surface->h /2;
+		float yshear_offset = tan(state->pitch) * window_surface->h /2;
 		if(hit) {
 			for(int i = 0; i < sector_top; ++i) {
 				if(i == sector_top - 1) {
@@ -370,8 +370,8 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 					float floor_height = (current_sector.floor_height - state->height) * window_surface->h / t / cos(slice_orientation);
 
 
-					int screen_bottom = floor_height - base_height/2 + window_surface->h/2. + updown;
-					int screen_top = base_height + extra_height + floor_height - base_height/2 + window_surface->h/2. + updown;
+					int screen_bottom = floor_height - base_height/2 + window_surface->h/2. + yshear_offset;
+					int screen_top = base_height + extra_height + floor_height - base_height/2 + window_surface->h/2. + yshear_offset;
 					if(screen_bottom < bounds[0]) screen_bottom = bounds[0];
 					if(screen_top > bounds[1]) screen_top = bounds[1];
 
@@ -379,14 +379,14 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 					for(int ceil_y = fmax(fmax(screen_top,bounds[0]), 0); ceil_y < bounds[1]-1; ++ceil_y) {
 						// https://lodev.org/cgtutor/raycasting2.html
 						float ct = fabs(current_sector.floor_height + current_sector.height - 0.5 - state->height) * window_surface->h;
-						float y = ceil_y - window_surface->h/2.;
+						float y = fabs(ceil_y - yshear_offset - window_surface->h/2.);
 						ct = ct/y;
 						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-(int)ceil_y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 0, 255 / (1+ct), 255 / (1 + ct));
 					}
 
 					for(int floor_y = bounds[0]+1; floor_y <= fmin(fmin(screen_bottom, bounds[1]), window_surface->h-1); ++floor_y) {
 						float ct = fabs(current_sector.floor_height - 0.5 - state->height) * window_surface->h;
-						float y = fabs(floor_y - window_surface->h/2.);
+						float y = fabs(floor_y - yshear_offset - window_surface->h/2.);
 						ct = ct/y;
 						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-(int)floor_y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 0, 255 / (1+ct), 255 / (1 + ct));
 					}
@@ -413,8 +413,8 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 					float next_floor_height = (fmin(next_sector.floor_height, current_sector.floor_height + current_sector.height) - state->height) * window_surface->h / t / cos(slice_orientation);
 
 
-					float floor_screen_bottom = floor_height - base_height/2 + window_surface->h/2. + updown;
-					float floor_screen_top = next_floor_height - base_height/2 + window_surface->h/2. + updown;
+					float floor_screen_bottom = floor_height - base_height/2 + window_surface->h/2. + yshear_offset;
+					float floor_screen_top = next_floor_height - base_height/2 + window_surface->h/2. + yshear_offset;
 					if(floor_screen_bottom < bounds[0]) floor_screen_bottom = bounds[0];
 					if(floor_screen_top > bounds[1]) floor_screen_top = bounds[1];
 
@@ -429,8 +429,8 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 					float ceil_height = (current_sector.floor_height + current_sector.height - state->height) * window_surface->h / t / cos(slice_orientation);
 					float next_ceil_height = (fmax(next_sector.floor_height + next_sector.height, current_sector.floor_height) - state->height) * window_surface->h / t / cos(slice_orientation);
 
-					float ceil_screen_bottom = next_ceil_height - base_height/2 + window_surface->h/2. + updown;
-					float ceil_screen_top = ceil_height - base_height/2 + window_surface->h/2. + updown;
+					float ceil_screen_bottom = next_ceil_height - base_height/2 + window_surface->h/2. + yshear_offset;
+					float ceil_screen_top = ceil_height - base_height/2 + window_surface->h/2. + yshear_offset;
 					if(ceil_screen_bottom < bounds[0]) ceil_screen_bottom = bounds[0];
 					if(ceil_screen_top > bounds[1]) ceil_screen_top = bounds[1];
 					
@@ -446,7 +446,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 					for(int ceil_y = fmax(fmax(ceil_screen_top, bounds[0]), 0); ceil_y < bounds[1]-1; ++ceil_y) {
 						// https://lodev.org/cgtutor/raycasting2.html
 						float ct = fabs(current_sector.floor_height + current_sector.height - 0.5 - state->height) * window_surface->h;
-						float y = ceil_y - window_surface->h/2.;
+						float y = fabs(ceil_y - yshear_offset - window_surface->h/2.);
 						ct = ct/y;
 						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-(int)ceil_y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 0, 255 / (1+ct), 255 / (1 + ct));
 					}
@@ -454,7 +454,7 @@ SDL_AppResult SDL_AppIterate(void *appstate) {
 					for(int floor_y = bounds[0]+1; floor_y < fmin(fmin(floor_screen_bottom, bounds[1]), window_surface->h-1); ++floor_y) {
 						// https://lodev.org/cgtutor/raycasting2.html
 						float ct = fabs(current_sector.floor_height - 0.5 - state->height) * window_surface->h;
-						float y = fabs(floor_y - window_surface->h/2.);
+						float y = fabs(floor_y - yshear_offset - window_surface->h/2.);
 						ct = ct/y;
 						((uint32_t*)window_surface->pixels)[x + ((window_surface->h-(int)floor_y-1) * pitch32)] = SDL_MapSurfaceRGB(window_surface, 0, 255 / (1+ct), 255 / (1 + ct));
 					}
