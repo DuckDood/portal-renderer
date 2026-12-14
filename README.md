@@ -16,7 +16,7 @@ make
 This will put a binary in the build directory.
 
 ## Credits
-[This video by jdh]() for inspiration on this project and the explanation of the logic for the renderer, and [this blog post](https://lodev.org/cgtutor/raycasting2.html) for the logic for finding the depth of ceilings and floors.
+[This video by jdh](https://www.youtube.com/watch?v=fSjc8vLMg8c) for inspiration on this project and the explanation of the logic for the renderer, and [this blog post](https://lodev.org/cgtutor/raycasting2.html) for the logic for finding the depth of ceilings and floors.
 
 ## AI use
 AI was not able to read any of my code, and the only use would be the AI overview on Google searches.
